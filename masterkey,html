@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backoffice Admin - Accesos</title>
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons para la iconografía -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* Antigravity Custom Utilities */
+        [x-cloak] { display: none !important; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .tab-active {
+            border-bottom: 2px solid #3b82f6;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            color: #6b7280;
+        }
+        .tab-inactive:hover {
+            color: #374151;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans h-screen flex overflow-hidden selection:bg-blue-200">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col transition-all duration-300">
+        <div class="h-16 flex items-center px-6 border-b border-slate-800">
+            <i class="ph-fill ph-rocket-launch text-2xl text-blue-500 mr-3"></i>
+            <span class="text-white font-bold text-lg tracking-wide">AdminCore</span>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4">
+            <div class="px-6 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Módulos</div>
+            <ul class="space-y-1">
+                <li>
+                    <a href="#" class="flex items-center px-6 py-2.5 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+                        <i class="ph ph-users mr-3 text-lg"></i> Usuarios
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center px-6 py-2.5 text-white bg-slate-800 border-l-4 border-blue-500">
+                        <i class="ph ph-headset mr-3 text-lg text-blue-400"></i>
+                        <span class="font-medium">Soporte</span>
+                    </div>
+                    <ul class="pl-12 pr-4 py-2 space-y-2">
+                        <li>
+                            <div class="text-slate-300 flex items-center">
+                                <i class="ph ph-app-window mr-2"></i> Apps
+                            </div>
+                            <ul class="pl-6 pt-2 space-y-2">
+                                <li>
+                                    <a href="#" class="flex items-center text-blue-400 font-medium">
+                                        <i class="ph-fill ph-key mr-2"></i> Accesos
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-slate-800 text-xs text-slate-500">
+            Engine: Antigravity.js v1.0
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        <!-- Header -->
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 shadow-sm z-10">
+            <h1 class="text-xl font-semibold text-gray-800">Gestión de Accesos</h1>
+            <div class="flex items-center gap-4">
+                <span class="flex items-center text-sm font-medium text-gray-600 bg-gray-100 px-3 py-1.5 rounded-full">
+                    <div class="w-2 h-2 rounded-full bg-green-500 mr-2 animate-pulse"></div>
+                    Sistema Online
+                </span>
+            </div>
+        </header>
+
+        <!-- Contenido scrolleable -->
+        <div class="flex-1 overflow-y-auto p-8 bg-gray-50">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+                <!-- COLUMNA IZQUIERDA: Creación de Usuarios (Bypass y Registro Completo) -->
+                <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center mb-6">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-600 mr-4">
+                            <i class="ph-fill ph-user-plus text-xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold text-gray-800">Creación de Accesos (Backoffice)</h2>
+                            <p class="text-sm text-gray-500">Generación con data básica y clave temporal obligatoria.</p>
+                        </div>
+                    </div>
+
+                    <form id="formCrearUsuario" data-action="crearUsuario" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Nombre Completo</label>
+                                <input type="text" data-model="newUser.name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm" placeholder="Ej. Juan Pérez">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Cédula / DNI</label>
+                                <input type="text" data-model="newUser.dni" required data-regex="^[0-9]{7,10}$" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm" placeholder="Solo números">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Correo Electrónico</label>
+                                <input type="email" data-model="newUser.email" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm" placeholder="correo@ejemplo.com">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Teléfono</label>
+                                <input type="tel" data-model="newUser.phone" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm" placeholder="+58 414 0000000">
+                            </div>
+                        </div>
+                        
+                        <div class="pt-2">
+                            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg transition-colors flex justify-center items-center">
+                                <i class="ph ph-magic-wand mr-2"></i> Generar Acceso y Clave
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Resultado de Creación -->
+                    <div id="resultadoCreacion" class="mt-6 hidden bg-slate-50 rounded-xl border border-slate-200 p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-sm font-bold text-slate-700">Acceso Generado Exitosamente</h3>
+                            <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-md flex items-center border border-amber-200">
+                                <i class="ph-fill ph-warning-circle mr-1"></i> Requiere Cambio
+                            </span>
+                        </div>
+                        
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between border-b border-slate-200 pb-2">
+                                <span class="text-slate-500">Usuario / Email:</span>
+                                <span class="font-medium text-slate-800" data-bind="createdUser.email"></span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                                <span class="text-slate-500">Clave Temporal:</span>
+                                <div class="flex items-center gap-2">
+                                    <code class="bg-indigo-100 text-indigo-700 px-2 py-1 rounded font-mono font-bold" data-bind="createdUser.tempPassword"></code>
+                                    <button data-action="copiarClave" class="text-slate-400 hover:text-indigo-600 transition-colors">
+                                        <i class="ph ph-copy"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-500">Estado de la cuenta:</span>
+                                <div class="flex items-center text-emerald-600 font-medium">
+                                    <i class="ph-fill ph-check-circle mr-1"></i> Pre-registrado
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mt-4 text-xs text-slate-500 text-center">
+                            * El flag interno <code class="bg-slate-200 px-1 rounded">forcePasswordChange</code> está en TRUE. Una vez el usuario cambie la clave, dejará de mostrarse por seguridad.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- COLUMNA DERECHA: Clave Maestra (Bypass Urgente) -->
+                <section class="bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col">
+                    <div class="p-6 border-b border-gray-100">
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center text-red-600 mr-4">
+                                    <i class="ph-fill ph-keyhole text-xl"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-lg font-bold text-gray-800">Clave Maestra (Bypass)</h2>
+                                    <p class="text-sm text-gray-500">Acceso administrativo temporal</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Etiqueta de Estado Actual -->
+                            <div id="statusBadge" class="px-3 py-1.5 rounded-full text-xs font-bold border bg-gray-100 text-gray-600 border-gray-200 transition-all">
+                                <i class="ph-fill ph-shield-slash mr-1"></i> <span data-bind="masterStatus">Inactiva</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sistema de Pestañas (Tabs) -->
+                    <div class="px-6 pt-2 border-b border-gray-100 flex gap-6">
+                        <button data-action="setTab" data-tab-target="formulario" class="tab-btn tab-active pb-3 text-sm transition-colors focus:outline-none">
+                            <i class="ph ph-sliders mr-1"></i> Formulario
+                        </button>
+                        <button data-action="setTab" data-tab-target="historico" class="tab-btn tab-inactive pb-3 text-sm transition-colors focus:outline-none">
+                            <i class="ph ph-clock-counter-clockwise mr-1"></i> Histórico
+                        </button>
+                    </div>
+
+                    <!-- Contenido Pestaña 1: Formulario -->
+                    <div data-tab-content="formulario" class="p-6 flex-1">
+                        <div class="space-y-5">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Definir Clave Maestra</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                                        <i class="ph ph-lock-key"></i>
+                                    </div>
+                                    <input type="password" data-model="masterKeyInput" class="w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all font-mono" placeholder="Ingresa clave segura (Ej: Admin@2026)">
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1" id="regexError" style="display:none; color: #dc2626;">La clave debe tener mínimo 6 caracteres alfanuméricos.</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Tiempo de vida útil (Minutos)</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                                        <i class="ph ph-timer"></i>
+                                    </div>
+                                    <input type="number" min="1" max="1440" data-model="ttlInput" class="w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all" placeholder="Ej: 30">
+                                </div>
+                            </div>
+
+                            <!-- Temporizador Visual (Solo visible si está activa) -->
+                            <div id="timerContainer" class="hidden bg-slate-900 text-white rounded-lg p-4 flex flex-col items-center justify-center relative overflow-hidden">
+                                <div class="absolute top-0 left-0 h-1 bg-red-500 w-full" id="progressBar" style="transition: width 1s linear;"></div>
+                                <span class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-1">Tiempo Restante</span>
+                                <div class="font-mono text-3xl font-light tabular-nums tracking-wider" data-bind="timeRemaining">00:00</div>
+                            </div>
+
+                            <div class="flex gap-3 pt-4 border-t border-gray-100">
+                                <button data-action="habilitarMaestra" class="flex-1 bg-gray-900 hover:bg-black text-white font-medium py-2.5 rounded-lg transition-colors shadow-sm flex justify-center items-center">
+                                    <i class="ph ph-power mr-2 text-green-400"></i> Habilitar
+                                </button>
+                                <button data-action="deshabilitarMaestra" class="flex-1 bg-white hover:bg-red-50 border border-gray-300 text-red-600 font-medium py-2.5 rounded-lg transition-colors flex justify-center items-center">
+                                    <i class="ph ph-stop-circle mr-2"></i> Deshabilitar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contenido Pestaña 2: Histórico -->
+                    <div data-tab-content="historico" class="p-0 flex-1 hidden flex flex-col">
+                        <div class="overflow-y-auto max-h-[350px]">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-gray-50 text-gray-600 text-xs uppercase font-semibold sticky top-0 border-b border-gray-200">
+                                    <tr>
+                                        <th class="px-6 py-3">Fecha / Hora</th>
+                                        <th class="px-6 py-3">Clave (Oculta)</th>
+                                        <th class="px-6 py-3">Duración</th>
+                                        <th class="px-6 py-3">Estado Final</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody" class="divide-y divide-gray-100">
+                                    <!-- Generado dinámicamente -->
+                                    <tr>
+                                        <td colspan="4" class="px-6 py-8 text-center text-gray-400">
+                                            No hay registros en el histórico.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 text-white px-5 py-3 rounded-lg shadow-xl flex items-center gap-3 z-50">
+        <i class="ph-fill ph-info text-blue-400 text-xl"></i>
+        <span id="toastMsg" class="text-sm font-medium"></span>
+    </div>
+
+    <!-- EL MOTOR "ANTIGRAVITY" (Vanilla JS Declarativo) -->
+    <script>
+        /**
+         * ANTIGRAVITY ENGINE v1.0
+         * Arquitectura basada en nombres de atributos, regex y reactividad de estado.
+         */
+        
+        // 1. Estado Centralizado (Single Source of Truth)
+        const state = {
+            models: {
+                newUser: { name: '', dni: '', email: '', phone: '' },
+                masterKeyInput: '',
+                ttlInput: '60'
+            },
+            ui: {
+                currentTab: 'formulario',
+                masterStatus: 'Inactiva', // Inactiva, Activa, Expirada
+                timeRemaining: '00:00',
+                progress: 100
+            },
+            data: {
+                createdUser: { email: '', tempPassword: '' },
+                history: []
+            },
+            runtime: {
+                timerInterval: null,
+                endTime: null,
+                totalSeconds: 0
+            }
+        };
+
+        // 2. Funciones de UI y Utilidades
+        const showToast = (msg, isError = false) => {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.querySelector('i').className = isError ? 'ph-fill ph-warning-circle text-red-400 text-xl' : 'ph-fill ph-check-circle text-green-400 text-xl';
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+        };
+
+        const updateDOM = () => {
+            // Actualizar textos basados en data-bind
+            document.querySelectorAll('[data-bind]').forEach(el => {
+                const path = el.getAttribute('data-bind').split('.');
+                let val = path.reduce((obj, key) => obj && obj[key] !== undefined ? obj[key] : state.ui[key] || state.models[key] || state.data[key], state);
+                if (val !== undefined && el.innerText !== val) el.innerText = val;
+            });
+
+            // Actualizar Clases del Badge de Estado
+            const badge = document.getElementById('statusBadge');
+            badge.className = 'px-3 py-1.5 rounded-full text-xs font-bold border transition-all flex items-center ';
+            if (state.ui.masterStatus === 'Activa') badge.className += 'bg-green-100 text-green-700 border-green-200';
+            else if (state.ui.masterStatus === 'Expirada') badge.className += 'bg-amber-100 text-amber-700 border-amber-200';
+            else badge.className += 'bg-gray-100 text-gray-600 border-gray-200';
+            badge.innerHTML = `<i class="ph-fill ${state.ui.masterStatus === 'Activa' ? 'ph-shield-check' : 'ph-shield-slash'} mr-1"></i> ${state.ui.masterStatus}`;
+
+            // Control de Visibilidad del Temporizador
+            const timerEl = document.getElementById('timerContainer');
+            if (state.ui.masterStatus === 'Activa') {
+                timerEl.classList.remove('hidden');
+                document.getElementById('progressBar').style.width = `${state.ui.progress}%`;
+            } else {
+                timerEl.classList.add('hidden');
+            }
+
+            // Renderizar Histórico
+            renderHistory();
+        };
+
+        const renderHistory = () => {
+            const tbody = document.getElementById('historyTableBody');
+            if (state.data.history.length === 0) return;
+            
+            tbody.innerHTML = state.data.history.slice().reverse().map(req => {
+                let statusClass = req.status === 'Completada (Expiró)' ? 'text-amber-600 bg-amber-50' : 
+                                 (req.status === 'Cancelada Manualmente' ? 'text-red-600 bg-red-50' : 'text-gray-600 bg-gray-50');
+                return `
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-3 whitespace-nowrap text-gray-700">${req.date}</td>
+                    <td class="px-6 py-3 font-mono text-gray-500">••••${req.keyLastChars}</td>
+                    <td class="px-6 py-3">${req.ttl} min</td>
+                    <td class="px-6 py-3">
+                        <span class="px-2 py-1 rounded text-xs font-medium border border-gray-100 ${statusClass}">
+                            ${req.status}
+                        </span>
+                    </td>
+                </tr>`;
+            }).join('');
+        };
+
+        // 3. Diccionario de Acciones (Disparadas por data-action)
+        const actions = {
+            setTab: (el) => {
+                const target = el.getAttribute('data-tab-target');
+                state.ui.currentTab = target;
+                
+                // Actualizar UI de Tabs
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    if (btn.getAttribute('data-tab-target') === target) {
+                        btn.classList.replace('tab-inactive', 'tab-active');
+                    } else {
+                        btn.classList.replace('tab-active', 'tab-inactive');
+                    }
+                });
+
+                // Mostrar/Ocultar contenido
+                document.querySelectorAll('[data-tab-content]').forEach(content => {
+                    content.classList.toggle('hidden', content.getAttribute('data-tab-content') !== target);
+                });
+            },
+
+            crearUsuario: (el, e) => {
+                e.preventDefault();
+                // Generación de clave alfanumérica temporal
+                const tempPwd = Math.random().toString(36).slice(-8) + Math.floor(Math.random() * 10);
+                
+                state.data.createdUser.email = state.models.newUser.email;
+                state.data.createdUser.tempPassword = tempPwd;
+                
+                document.getElementById('resultadoCreacion').classList.remove('hidden');
+                showToast('Usuario y perfil creados en BD. Clave temporal asignada.');
+                
+                // Limpiar form
+                el.reset();
+                Object.keys(state.models.newUser).forEach(k => state.models.newUser[k] = '');
+                updateDOM();
+            },
+
+            copiarClave: () => {
+                navigator.clipboard.writeText(state.data.createdUser.tempPassword);
+                showToast('Clave copiada al portapapeles');
+            },
+
+            habilitarMaestra: () => {
+                const key = state.models.masterKeyInput;
+                const ttl = parseInt(state.models.ttlInput);
+
+                // Regex Validation: Mínimo 6 chars, alfanumérico
+                const regex = /^[a-zA-Z0-9@#\-_]{6,}$/;
+                if (!regex.test(key)) {
+                    document.getElementById('regexError').style.display = 'block';
+                    return;
+                }
+                document.getElementById('regexError').style.display = 'none';
+
+                if (!ttl || ttl < 1) { showToast('Ingresa un tiempo válido', true); return; }
+                if (state.ui.masterStatus === 'Activa') { showToast('Ya existe una clave activa', true); return; }
+
+                // Iniciar Estado
+                state.ui.masterStatus = 'Activa';
+                state.runtime.totalSeconds = ttl * 60;
+                state.runtime.endTime = Date.now() + (state.runtime.totalSeconds * 1000);
+                
+                showToast(`Clave maestra habilitada por ${ttl} minutos.`);
+                
+                // Limpiar Inputs pero guardar para histórico
+                state.runtime.currentKey = key.slice(-4);
+                state.runtime.currentTtl = ttl;
+                document.querySelector('[data-model="masterKeyInput"]').value = '';
+                state.models.masterKeyInput = '';
+
+                // Arrancar Timer
+                clearInterval(state.runtime.timerInterval);
+                actions._tick();
+                state.runtime.timerInterval = setInterval(actions._tick, 1000);
+                
+                updateDOM();
+            },
+
+            deshabilitarMaestra: () => {
+                if (state.ui.masterStatus !== 'Activa') return;
+                
+                clearInterval(state.runtime.timerInterval);
+                state.ui.masterStatus = 'Inactiva';
+                state.ui.timeRemaining = '00:00';
+                
+                // Guardar en histórico
+                state.data.history.push({
+                    date: new Date().toLocaleString(),
+                    keyLastChars: state.runtime.currentKey,
+                    ttl: state.runtime.currentTtl,
+                    status: 'Cancelada Manualmente'
+                });
+
+                showToast('Clave maestra deshabilitada manualmente', true);
+                updateDOM();
+            },
+
+            _tick: () => {
+                const now = Date.now();
+                const diff = state.runtime.endTime - now;
+
+                if (diff <= 0) {
+                    // Expiró
+                    clearInterval(state.runtime.timerInterval);
+                    state.ui.masterStatus = 'Expirada';
+                    state.ui.timeRemaining = '00:00';
+                    state.ui.progress = 0;
+                    
+                    state.data.history.push({
+                        date: new Date().toLocaleString(),
+                        keyLastChars: state.runtime.currentKey,
+                        ttl: state.runtime.currentTtl,
+                        status: 'Completada (Expiró)'
+                    });
+
+                    showToast('La clave maestra ha expirado', true);
+                    updateDOM();
+                    return;
+                }
+
+                // Calcular minutos y segundos
+                const secondsLeft = Math.floor(diff / 1000);
+                const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+                const s = String(secondsLeft % 60).padStart(2, '0');
+                
+                state.ui.timeRemaining = `${m}:${s}`;
+                state.ui.progress = (secondsLeft / state.runtime.totalSeconds) * 100;
+                
+                updateDOM();
+            }
+        };
+
+        // 4. Inicializador Antigravity (Event Delegation y Two-Way Binding)
+        const initEngine = () => {
+            // Binding de Inputs (El valor muta el estado automáticamente)
+            document.body.addEventListener('input', (e) => {
+                const model = e.target.getAttribute('data-model');
+                if (model) {
+                    // Soporte simple para regex vía atributo HTML
+                    const regexAttr = e.target.getAttribute('data-regex');
+                    if (regexAttr) {
+                        const isValid = new RegExp(regexAttr).test(e.target.value);
+                        e.target.style.borderColor = isValid ? '' : '#ef4444'; // Red border if invalid
+                    }
+
+                    // Mutar el modelo anidado
+                    const path = model.split('.');
+                    if (path.length === 2) state.models[path[0]][path[1]] = e.target.value;
+                    else state.models[path[0]] = e.target.value;
+                }
+            });
+
+            // Binding de Acciones (Clics, submits)
+            document.body.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-action]');
+                if (btn && btn.tagName !== 'FORM') {
+                    const actionName = btn.getAttribute('data-action');
+                    if (actions[actionName]) actions[actionName](btn, e);
+                }
+            });
+
+            document.body.addEventListener('submit', (e) => {
+                const form = e.target.closest('[data-action]');
+                if (form) {
+                    const actionName = form.getAttribute('data-action');
+                    if (actions[actionName]) actions[actionName](form, e);
+                }
+            });
+
+            // Render inicial
+            updateDOM();
+        };
+
+        // Arrancar Motor
+        document.addEventListener('DOMContentLoaded', initEngine);
+
+    </script>
+</body>
+</html>
